@@ -4,10 +4,10 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLang } from '@/lib/lang-context'
 import { t } from '@/lib/i18n'
-import { Map, Plus, BarChart2, ShieldAlert, Globe } from 'lucide-react'
+import { Map, Plus, BarChart2, ShieldAlert } from 'lucide-react'
 
 export default function Navbar() {
-  const { lang, setLang } = useLang()
+  const { lang } = useLang()
   const pathname = usePathname()
   const tx = t[lang]
 
@@ -44,13 +44,6 @@ export default function Navbar() {
               {label}
             </Link>
           ))}
-          <button
-            onClick={() => setLang(lang === 'en' ? 'ur' : 'en')}
-            className="ml-2 flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 border border-primary-400"
-          >
-            <Globe size={16} />
-            {lang === 'en' ? 'اردو' : 'English'}
-          </button>
         </div>
       </nav>
 
@@ -68,13 +61,6 @@ export default function Navbar() {
             <span className="mt-0.5 truncate max-w-[60px] text-center">{label}</span>
           </Link>
         ))}
-        <button
-          onClick={() => setLang(lang === 'en' ? 'ur' : 'en')}
-          className="flex-1 flex flex-col items-center justify-center py-2 text-xs font-medium text-gray-500"
-        >
-          <Globe size={20} className="text-gray-400" />
-          <span className="mt-0.5">{lang === 'en' ? 'اردو' : 'EN'}</span>
-        </button>
       </nav>
 
       {/* Mobile top bar */}

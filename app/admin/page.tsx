@@ -5,7 +5,73 @@ import { mockReports } from '@/lib/mockData'
 import { Report, Status } from '@/types'
 import { StatusBadge, PriorityBadge } from '@/components/StatusBadge'
 import { timeAgo } from '@/lib/mockData'
-import { CheckCircle, Clock, Wrench, XCircle, AlertTriangle, MapPin } from 'lucide-react'
+import { CheckCircle, Clock, Wrench, AlertTriangle, MapPin, Lock, Eye, EyeOff } from 'lucide-react'
+
+const ADMIN_PASSWORD = 'nagribaan@admin'
+
+function AdminLogin({ onLogin }: { onLogin: () => void }) {
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState(false)
+  const [show, setShow] = useState(false)
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (password === ADMIN_PASSWORD) {
+      sessionStorage.setItem('admin_auth', '1')
+      onLogin()
+    } else {
+      setError(true)
+      setPassword('')
+    }
+  }
+
+  return (
+    <div className="min-h-[80vh] flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-sm p-8">
+        <div className="text-center mb-8">
+          <div className="w-16 h-16 bg-primary-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <Lock size={28} className="text-primary-600" />
+          </div>
+          <h1 className="text-xl font-bold text-gray-900">Admin Access</h1>
+          <p className="text-sm text-gray-500 mt-1">Enter your password to continue</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="relative">
+            <input
+              type={show ? 'text' : 'password'}
+              value={password}
+              onChange={e => { setPassword(e.target.value); setError(false) }}
+              placeholder="Password"
+              autoFocus
+              className={`w-full border rounded-xl px-4 py-3 pr-12 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 ${
+                error ? 'border-red-400 bg-red-50' : 'border-gray-300'
+              }`}
+            />
+            <button
+              type="button"
+              onClick={() => setShow(v => !v)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              {show ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+
+          {error && (
+            <p className="text-sm text-red-600 text-center">Incorrect password. Try again.</p>
+          )}
+
+          <button
+            type="submit"
+            className="w-full bg-primary-600 text-white py-3 rounded-xl font-semibold hover:bg-primary-700 transition-colors"
+          >
+            Login
+          </button>
+        </form>
+      </div>
+    </div>
+  )
+}
 
 const STATUS_TRANSITIONS: Record<Status, Status[]> = {
   pending: ['verified', 'in_progress'],
@@ -22,9 +88,14 @@ const STATUS_ICONS: Record<Status, React.ReactNode> = {
 }
 
 export default function AdminPage() {
+  const [authed, setAuthed] = useState(() =>
+    typeof window !== 'undefined' && sessionStorage.getItem('admin_auth') === '1'
+  )
   const [reports, setReports] = useState<Report[]>(mockReports)
   const [filter, setFilter] = useState<Status | 'all' | 'emergency'>('all')
   const [selected, setSelected] = useState<Report | null>(null)
+
+  if (!authed) return <AdminLogin onLogin={() => setAuthed(true)} />
 
   function updateStatus(id: string, status: Status) {
     setReports(r => r.map(rep => rep.id === id ? { ...rep, status } : rep))
@@ -50,9 +121,17 @@ export default function AdminPage() {
     <div className="flex h-[calc(100vh-56px)] sm:h-[calc(100vh-60px)] overflow-hidden">
       {/* Sidebar */}
       <div className={`${selected ? 'hidden sm:flex' : 'flex'} flex-col w-full sm:w-96 border-r border-gray-200 bg-white`}>
-        <div className="p-4 border-b border-gray-100">
-          <h1 className="font-bold text-gray-900 text-lg">Authority Dashboard</h1>
-          <p className="text-xs text-gray-500 mt-0.5">Manage & resolve citizen reports</p>
+        <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+          <div>
+            <h1 className="font-bold text-gray-900 text-lg">Authority Dashboard</h1>
+            <p className="text-xs text-gray-500 mt-0.5">Manage & resolve citizen reports</p>
+          </div>
+          <button
+            onClick={() => { sessionStorage.removeItem('admin_auth'); setAuthed(false) }}
+            className="text-xs text-gray-400 hover:text-red-500 transition-colors"
+          >
+            Logout
+          </button>
         </div>
 
         {/* Filter tabs */}
